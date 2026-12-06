@@ -9,10 +9,10 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox"
-import type { Station } from "@/lib/data/stations"
+import type { StationOption } from "@/lib/trips"
 import { cn } from "@/lib/utils"
 
-function matches(station: Station, query: string) {
+function matches(station: StationOption, query: string) {
   const q = query.trim().toLowerCase()
   if (!q) return true
   return (
@@ -26,9 +26,9 @@ function matches(station: Station, query: string) {
 type StationFieldProps = {
   id: string
   label: string
-  stations: Station[]
-  value: Station | null
-  onChange: (station: Station | null) => void
+  stations: StationOption[]
+  value: StationOption | null
+  onChange: (station: StationOption | null) => void
   invalid?: boolean
   className?: string
 }
@@ -46,10 +46,10 @@ export function StationField({
     <Combobox.Root
       items={stations}
       value={value}
-      onValueChange={(next) => onChange((next as Station | null) ?? null)}
-      itemToStringLabel={(s: Station) => s.name}
-      isItemEqualToValue={(a: Station, b: Station) => a.code === b.code}
-      filter={(s: Station, q: string) => matches(s, q)}
+      onValueChange={(next) => onChange((next as StationOption | null) ?? null)}
+      itemToStringLabel={(s: StationOption) => s.name}
+      isItemEqualToValue={(a: StationOption, b: StationOption) => a.code === b.code}
+      filter={(s: StationOption, q: string) => matches(s, q)}
       autoHighlight
     >
       <div className={cn("relative flex min-w-0 flex-col px-5 py-4", className)}>
@@ -81,7 +81,7 @@ export function StationField({
           No station by that name. Try the city, for example Sylhet.
         </ComboboxEmpty>
         <ComboboxList>
-          {(station: Station) => (
+          {(station: StationOption) => (
             <ComboboxItem key={station.code} value={station} className="gap-3 py-2">
               <MapPin className="text-coach" />
               <span className="flex min-w-0 flex-1 flex-col">

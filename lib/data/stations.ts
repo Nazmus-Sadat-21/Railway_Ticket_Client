@@ -1,5 +1,6 @@
 /**
- * Demo station list. Replaced by GET /api/stations in Module 4/5 (same shape).
+ * Fallback station list for the home page when GET /api/stations cannot be reached.
+ * The live search widget reads the API's active stations; this keeps the page usable offline.
  */
 export type Station = {
   code: string

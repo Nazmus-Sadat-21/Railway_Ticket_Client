@@ -12,10 +12,12 @@ function RouteCard({
   route,
   todayIso,
   featured,
+  className,
 }: {
   route: PopularRoute
   todayIso: string
   featured?: boolean
+  className?: string
 }) {
   const from = findStation(route.fromCode)
   const to = findStation(route.toCode)
@@ -28,7 +30,8 @@ function RouteCard({
       href={href}
       className={cn(
         "group relative isolate flex flex-col justify-end overflow-hidden rounded-2xl bg-coach-deep text-white outline-offset-4",
-        featured ? "min-h-[26rem] lg:row-span-2 lg:min-h-full" : "min-h-[15rem]"
+        featured ? "min-h-[26rem] lg:row-span-2 lg:min-h-full" : "min-h-[15rem]",
+        className
       )}
     >
       <Image
@@ -80,22 +83,40 @@ function RouteCard({
   )
 }
 
-export function PopularRoutes({ todayIso }: { todayIso: string }) {
-  const [featured, ...rest] = popularRoutes
+export function PopularRoutes({
+  todayIso,
+  stationCodes,
+}: {
+  todayIso: string
+  stationCodes: string[]
+}) {
+  // Only advertise routes a passenger can actually search: both stations must exist in the API.
+  const served = new Set(stationCodes)
+  const available = popularRoutes.filter(
+    (route) => served.has(route.fromCode) && served.has(route.toCode)
+  )
+  const [featured, ...rest] = available.length ? available : popularRoutes
 
   return (
     <section id="routes" aria-labelledby="routes-title" className="bg-secondary/50 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeading id="routes-title" bn="জনপ্রিয় রুট" title="Where Dhaka travels by train">
-            <p>The five routes that sell out first. Pick one to see today&apos;s trains.</p>
+            <p>The routes that sell out first. Pick one to see today&apos;s trains.</p>
           </SectionHeading>
         </div>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] lg:grid-rows-2">
           <RouteCard route={featured} todayIso={todayIso} featured />
-          {rest.map((route) => (
-            <RouteCard key={route.toCode} route={route} todayIso={todayIso} />
+          {rest.map((route, index) => (
+            <RouteCard
+              key={route.toCode}
+              route={route}
+              todayIso={todayIso}
+              className={
+                rest.length % 2 === 1 && index === rest.length - 1 ? "lg:col-span-2" : undefined
+              }
+            />
           ))}
         </div>
 

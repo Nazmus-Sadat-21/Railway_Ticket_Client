@@ -10,8 +10,8 @@ import { StationField } from "@/components/home/station-field"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { seatClasses } from "@/lib/data/classes"
-import { findStation, stations, type Station } from "@/lib/data/stations"
 import { site } from "@/lib/site"
+import type { StationOption } from "@/lib/trips"
 import { cn } from "@/lib/utils"
 
 function parseIsoDate(iso: string) {
@@ -26,14 +26,24 @@ function relativeDay(date: Date, today: Date) {
   return `In ${diff} days`
 }
 
-export function TicketSearch({ todayIso, className }: { todayIso: string; className?: string }) {
+export function TicketSearch({
+  todayIso,
+  stations,
+  className,
+}: {
+  todayIso: string
+  stations: StationOption[]
+  className?: string
+}) {
   const router = useRouter()
   const ids = useId()
   const today = parseIsoDate(todayIso)
   const lastDay = addDays(today, site.rules.advanceBookingDays - 1)
 
-  const [from, setFrom] = useState<Station | null>(findStation("DHK"))
-  const [to, setTo] = useState<Station | null>(null)
+  const [from, setFrom] = useState<StationOption | null>(
+    stations.find((station) => station.code === "DHK") ?? stations[0] ?? null
+  )
+  const [to, setTo] = useState<StationOption | null>(null)
   const [date, setDate] = useState<Date>(today)
   const [seatClass, setSeatClass] = useState("")
   const [dateOpen, setDateOpen] = useState(false)

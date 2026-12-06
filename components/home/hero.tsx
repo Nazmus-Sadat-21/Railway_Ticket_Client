@@ -5,7 +5,7 @@ import Image from "next/image"
 import { useEffect, useState } from "react"
 
 import { TicketSearch } from "@/components/home/ticket-search"
-import { stations } from "@/lib/data/stations"
+import type { StationOption } from "@/lib/trips"
 import { cn } from "@/lib/utils"
 
 const slides = [
@@ -32,7 +32,7 @@ const slides = [
 const SLIDE_MS = 7000
 const ease = [0.22, 1, 0.36, 1] as const
 
-export function Hero({ todayIso }: { todayIso: string }) {
+export function Hero({ todayIso, stations }: { todayIso: string; stations: StationOption[] }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const reduceMotion = useReducedMotion()
@@ -130,7 +130,7 @@ export function Hero({ todayIso }: { todayIso: string }) {
           transition={{ duration: 0.9, delay: 0.7, ease }}
           className="mt-8 scroll-mt-24 lg:mt-10"
         >
-          <TicketSearch todayIso={todayIso} />
+          <TicketSearch todayIso={todayIso} stations={stations} />
         </motion.div>
 
         {/* Photo caption and slide controls */}
