@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import { ApiErrorCard } from "@/components/dashboard/api-error-card"
 import { StatusBadge } from "@/components/dashboard/status-badge"
+import { bookingHref } from "@/lib/booking"
 import { seatClassName } from "@/lib/data/classes"
 import type { MyBookings } from "@/lib/dashboard"
 import { serverApiFetch } from "@/lib/server-api"
@@ -87,7 +88,7 @@ export default async function CustomerBookingsPage({
           {data.bookings.map((booking) => (
             <li
               key={booking.id}
-              className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 transition-shadow hover:shadow-sm"
+              className="relative rounded-xl bg-card p-5 ring-1 ring-foreground/10 transition-shadow focus-within:ring-2 focus-within:ring-coach/50 hover:shadow-sm"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
@@ -96,7 +97,13 @@ export default async function CustomerBookingsPage({
                   </span>
                   <div className="min-w-0">
                     <p className="font-signage truncate text-base font-semibold">
-                      {booking.train?.name ?? "Train"}
+                      {/* The link covers the whole card. */}
+                      <Link
+                        href={bookingHref(booking.pnr)}
+                        className="outline-none after:absolute after:inset-0 after:rounded-xl"
+                      >
+                        {booking.train?.name ?? "Train"}
+                      </Link>
                       {booking.train?.number ? (
                         <span className="ml-2 text-sm font-normal text-muted-foreground">
                           {booking.train.number}

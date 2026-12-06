@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 
+import { DemoLogins } from "@/components/auth/demo-logins"
 import { LoginForm } from "@/components/auth/login-form"
+import { getDemoAccounts } from "@/lib/env"
+import type { Role } from "@/lib/roles"
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -28,6 +31,8 @@ export default async function LoginPage({
       </header>
 
       <LoginForm next={target} />
+
+      <DemoLogins roles={Object.keys(getDemoAccounts()) as Role[]} next={target} />
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { getServerEnv, publicEnv } from "@/lib/env"
  * Server Components can't use the Next.js rewrite reliably, so they call Express directly
  * and forward the session cookie themselves.
  */
-function apiOrigin() {
+export function apiOrigin() {
   const raw = publicEnv.apiUrl || "http://localhost:5001"
   return raw.replace(/\/+$/, "").replace(/\/api$/, "")
 }

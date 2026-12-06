@@ -13,6 +13,7 @@ import { ApiErrorCard } from "@/components/dashboard/api-error-card"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { buttonVariants } from "@/components/ui/button"
+import { bookingHref } from "@/lib/booking"
 import type { CustomerDashboard } from "@/lib/dashboard"
 import { serverApiFetch } from "@/lib/server-api"
 import { requireRole } from "@/lib/session"
@@ -135,7 +136,7 @@ export default async function CustomerOverviewPage() {
                   PNR <span className="font-mono font-semibold text-white">{nextTrip.pnr}</span>
                 </p>
                 <Link
-                  href="/dashboard/customer/bookings"
+                  href={bookingHref(nextTrip.pnr)}
                   className={cn(
                     buttonVariants({ size: "sm" }),
                     "bg-mustard text-ink hover:bg-mustard/90"
@@ -172,10 +173,18 @@ export default async function CustomerOverviewPage() {
           {recentBookings.length ? (
             <ul className="divide-y divide-border/70 overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
               {recentBookings.map((booking) => (
-                <li key={booking.id} className="flex items-center gap-3 px-4 py-3.5">
+                <li
+                  key={booking.id}
+                  className="relative flex items-center gap-3 px-4 py-3.5 transition-colors focus-within:bg-muted/50 hover:bg-muted/40"
+                >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">
-                      {booking.train?.name ?? "Train"}{" "}
+                      <Link
+                        href={bookingHref(booking.pnr)}
+                        className="outline-none after:absolute after:inset-0"
+                      >
+                        {booking.train?.name ?? "Train"}
+                      </Link>{" "}
                       <span className="font-normal text-muted-foreground">
                         {booking.from?.code}
                         {booking.from && booking.to ? " → " : null}

@@ -14,7 +14,7 @@ import { roleHome } from "@/lib/roles"
 import { loginSchema, type LoginValues } from "@/lib/validators"
 
 /** Only follow `next` to a page on this site, never to another domain. */
-function safeNext(next: string | undefined) {
+export function safeNext(next: string | undefined) {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null
   return next
 }
