@@ -10,11 +10,18 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { HoldCountdown } from "@/components/booking/hold-countdown"
+import { PaymentReturn, type PaymentEvent } from "@/components/booking/payment-return"
 import { ReleaseHoldButton } from "@/components/booking/release-hold-button"
 import { ApiErrorCard } from "@/components/dashboard/api-error-card"
 import { StatusBadge } from "@/components/dashboard/status-badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { holdIsActive, type BookingDetail } from "@/lib/booking"
+import { Badge } from "@/components/ui/badge"
+import { buttonVariants } from "@/components/ui/button"
+import {
+  checkoutHref,
+  holdIsActive,
+  retrySeatsHref,
+  type BookingDetail,
+} from "@/lib/booking"
 import { seatClassName } from "@/lib/data/classes"
 import { ServerApiError, serverApiFetch } from "@/lib/server-api"
 import { requireRole } from "@/lib/session"
@@ -36,10 +43,13 @@ async function loadBooking(pnr: string) {
 
 export default async function BookingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ pnr: string }>
+  searchParams: Promise<{ payment?: string | string[] }>
 }) {
   const { pnr: rawPnr } = await params
+  const { payment: rawPayment } = await searchParams
   const pnr = decodeURIComponent(rawPnr).toUpperCase()
   await requireRole(
     "customer",
@@ -69,19 +79,13 @@ export default async function BookingPage({
 
   const fromStation = booking.route?.stops[0]?.station ?? null
   const toStation = booking.route?.stops[1]?.station ?? null
-  const seatClass = booking.seats[0]?.class
   const active = holdIsActive(booking, now)
   const holdLapsed = booking.status === "PENDING" && !active
-
-  let retryHref: string | null = null
-  if (fromStation && toStation) {
-    const search = new URLSearchParams({
-      from: fromStation.code,
-      to: toStation.code,
-    })
-    if (seatClass) search.set("class", seatClass)
-    retryHref = `/trips/${booking.tripId}/seats?${search.toString()}`
-  }
+  const retryHref = retrySeatsHref(booking)
+  const paymentEvent = parsePaymentEvent(rawPayment)
+  // While the provider's webhook is in flight, do not offer a second payment.
+  const confirming =
+    paymentEvent === "success" && booking.status === "PENDING" && active
 
   const fareTotal = booking.farePerSeat * booking.seats.length
 
@@ -107,7 +111,16 @@ export default async function BookingPage({
               </span>
             ) : null}
           </h1>
-          <StatusBadge status={holdLapsed ? "EXPIRED" : booking.status} />
+          {confirming ? (
+            <Badge
+              variant="outline"
+              className="border-transparent bg-mustard/25 text-ink"
+            >
+              Confirming payment
+            </Badge>
+          ) : (
+            <StatusBadge status={holdLapsed ? "EXPIRED" : booking.status} />
+          )}
         </div>
         <p className="text-muted-foreground">
           {formatDateLong(booking.date)}
@@ -115,7 +128,20 @@ export default async function BookingPage({
         </p>
       </header>
 
-      {active && booking.holdExpiresAt ? (
+      {paymentEvent ? (
+        <PaymentReturn
+          pnr={booking.pnr}
+          event={paymentEvent}
+          status={booking.status}
+          paymentStatus={booking.payment?.status ?? null}
+          holdExpiresAt={booking.holdExpiresAt}
+          serverNow={now}
+          retryHref={retryHref}
+          checkoutHref={checkoutHref(booking.pnr)}
+        />
+      ) : null}
+
+      {active && !confirming && booking.holdExpiresAt ? (
         <div className="flex flex-col gap-3">
           <HoldCountdown
             startedAt={booking.createdAt}
@@ -124,24 +150,33 @@ export default async function BookingPage({
             retryHref={retryHref}
           />
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button
-              disabled
-              className="h-11 flex-1 text-base"
-              aria-describedby="pay-note"
+            <Link
+              href={checkoutHref(booking.pnr)}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "h-11 flex-1 text-base"
+              )}
             >
               <CreditCard /> Pay {formatTaka(booking.totalAmount)}
-            </Button>
+            </Link>
             <ReleaseHoldButton
               bookingId={booking.id}
               seatCount={booking.seats.length}
             />
           </div>
           <p id="pay-note" className="text-xs text-muted-foreground">
-            Online payment is not connected yet. Your seats stay held until the
-            timer ends.
+            You will finish on the payment provider&apos;s secure page. Your
+            seats stay held until the timer ends.
           </p>
         </div>
-      ) : holdLapsed || booking.status === "EXPIRED" ? (
+      ) : confirming && booking.holdExpiresAt ? (
+        <HoldCountdown
+          startedAt={booking.createdAt}
+          expiresAt={booking.holdExpiresAt}
+          serverNow={now}
+          retryHref={retryHref}
+        />
+      ) : booking.status === "EXPIRED" || (holdLapsed && !paymentEvent) ? (
         <Notice
           icon={<Ban className="size-5 text-muted-foreground" />}
           title="This hold ran out before payment"
@@ -189,7 +224,7 @@ export default async function BookingPage({
             ) : null
           }
         />
-      ) : booking.status === "CONFIRMED" ? (
+      ) : booking.status === "CONFIRMED" && paymentEvent !== "success" ? (
         <Notice
           icon={<CircleCheck className="size-5 text-coach" />}
           title="Your seats are confirmed"
@@ -308,10 +343,49 @@ export default async function BookingPage({
               </dd>
             </div>
           </dl>
+
+          {booking.payment ? (
+            <dl className="mt-3 flex flex-col gap-1.5 rounded-xl bg-muted/40 p-4 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Payment</dt>
+                <dd className="flex items-center gap-2">
+                  <span className="font-medium capitalize">
+                    {booking.payment.provider}
+                  </span>
+                  <StatusBadge status={booking.payment.status} />
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted-foreground">Transaction</dt>
+                <dd
+                  className="max-w-[11rem] truncate font-mono text-xs"
+                  title={booking.payment.transactionId}
+                >
+                  {booking.payment.transactionId}
+                </dd>
+              </div>
+              {booking.payment.failureReason ? (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">Reason</dt>
+                  <dd className="max-w-[11rem] text-right text-xs text-signal">
+                    {booking.payment.failureReason}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
         </section>
       </div>
     </div>
   )
+}
+
+function parsePaymentEvent(
+  value: string | string[] | undefined
+): PaymentEvent | null {
+  return value === "success" || value === "failed" || value === "cancelled"
+    ? value
+    : null
 }
 
 function Notice({

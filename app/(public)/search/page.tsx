@@ -7,7 +7,7 @@ import { SearchForm, type SearchFormValues } from "@/components/search/search-fo
 import { TripResults } from "@/components/search/trip-results"
 import { buttonVariants } from "@/components/ui/button"
 import { SEAT_CLASSES, seatClassName, type SeatClass } from "@/lib/data/classes"
-import { formatTaka, site } from "@/lib/site"
+import { site } from "@/lib/site"
 import { ServerApiError, serverApiFetch } from "@/lib/server-api"
 import { addDaysIso, dhakaTodayIso, formatDateLong, formatDateShort } from "@/lib/time"
 import type { PublicStation, TripSearchResponse } from "@/lib/trips"

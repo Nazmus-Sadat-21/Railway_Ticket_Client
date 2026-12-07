@@ -81,6 +81,17 @@ type BookingStop = {
   arrivalTime?: string
 }
 
+export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED"
+
+export type PaymentInfo = {
+  id: string
+  provider: string
+  transactionId: string
+  amount: number
+  status: PaymentStatus
+  failureReason: string | null
+}
+
 /** GET /api/bookings/:pnr and the `booking` of POST /api/bookings. */
 export type BookingDetail = {
   id: string
@@ -126,20 +137,23 @@ export type BookingDetail = {
     arrivalTime: string
   } | null
   hoursUntilDeparture: number | null
-  payment: {
-    id: string
-    provider: string
-    transactionId: string
-    amount: number
-    status: "PENDING" | "PAID" | "FAILED" | "REFUNDED"
-    failureReason: string | null
-  } | null
+  payment: PaymentInfo | null
 }
 
 export type CreateBookingResponse = {
   booking: BookingDetail
   holdMinutes: number
   holdExpiresAt: string
+}
+
+/** POST /api/bookings/:id/pay: where to send the browser to finish payment. */
+export type StartPaymentResponse = {
+  bookingId: string
+  pnr: string
+  provider: string
+  transactionId: string
+  checkoutUrl: string
+  expiresAt: string | null
 }
 
 /** True while a PENDING booking still owns its seats. */
@@ -156,4 +170,24 @@ export function holdIsActive(
 
 export function bookingHref(pnr: string) {
   return `/dashboard/customer/bookings/${encodeURIComponent(pnr)}`
+}
+
+/** The checkout screen is a child of the booking, so a page refresh keeps the PNR. */
+export function checkoutHref(pnr: string) {
+  return `${bookingHref(pnr)}/checkout`
+}
+
+/** The seat map for the same trip and segment, so an expired hold can be picked again. */
+export function retrySeatsHref(booking: BookingDetail) {
+  const fromStation = booking.route?.stops[0]?.station ?? null
+  const toStation = booking.route?.stops[1]?.station ?? null
+  if (!fromStation || !toStation) return null
+
+  const search = new URLSearchParams({
+    from: fromStation.code,
+    to: toStation.code,
+  })
+  const seatClass = booking.seats[0]?.class
+  if (seatClass) search.set("class", seatClass)
+  return `/trips/${booking.tripId}/seats?${search.toString()}`
 }
