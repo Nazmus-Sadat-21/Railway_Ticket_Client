@@ -755,8 +755,9 @@ function drawFare(page: PDFPage, fonts: Fonts, booking: BookingDetail, top: numb
     })
   })
 
-  const payment = booking.payment
-  const provider = payment ? payment.provider.replace(/^./, (c) => c.toUpperCase()) : null
+    const payment = booking.payment
+  const providerNames: Record<string, string> = { bkash: "bKash", nagad: "Nagad", mock: "Mock", sslcommerz: "SSLCommerz", stripe: "Stripe", cash: "Cash" }
+  const provider = payment ? (providerNames[payment.provider] ?? payment.provider.replace(/^./, (c) => c.toUpperCase())) : null
   const paymentRows: { label: string; value: string }[] = [
     {
       label: "Method",

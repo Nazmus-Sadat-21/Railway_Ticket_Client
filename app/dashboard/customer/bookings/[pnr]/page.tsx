@@ -364,8 +364,8 @@ export default async function BookingPage({
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted-foreground">Payment</dt>
                 <dd className="flex items-center gap-2">
-                  <span className="font-medium capitalize">
-                    {booking.payment.provider}
+                  <span className="font-medium">
+                    {{ bkash: "bKash", nagad: "Nagad", mock: "Demo", sslcommerz: "SSLCommerz", stripe: "Stripe", cash: "Cash" }[booking.payment.provider] ?? booking.payment.provider}
                   </span>
                   <StatusBadge status={booking.payment.status} />
                 </dd>

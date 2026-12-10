@@ -157,6 +157,8 @@ export const paymentProviderLabel: Record<string, string> = {
   stripe: "Stripe",
   sslcommerz: "SSLCommerz",
   cash: "Counter cash",
+  bkash: "bKash",
+  nagad: "Nagad",
 }
 
 /** "6 Dec 2026, 14:05" in Dhaka time, for payment and account timestamps. */
