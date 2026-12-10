@@ -2,6 +2,7 @@ import { ArrowLeftRight, TrainFront } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { DownloadTicketLink } from "@/components/booking/download-ticket-link"
 import { ApiErrorCard } from "@/components/dashboard/api-error-card"
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { bookingHref } from "@/lib/booking"
@@ -152,9 +153,18 @@ export default async function CustomerBookingsPage({
                     </span>
                   ))}
                 </div>
-                <p className="font-signage text-lg font-semibold tabular-nums">
-                  {formatTaka(booking.totalAmount)}
-                </p>
+                <div className="flex items-center gap-3">
+                  {booking.status === "CONFIRMED" ? (
+                    <DownloadTicketLink
+                      pnr={booking.pnr}
+                      iconOnly
+                      className="relative z-10 text-muted-foreground hover:text-coach"
+                    />
+                  ) : null}
+                  <p className="font-signage text-lg font-semibold tabular-nums">
+                    {formatTaka(booking.totalAmount)}
+                  </p>
+                </div>
               </div>
             </li>
           ))}

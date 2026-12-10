@@ -9,6 +9,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { DownloadTicketLink } from "@/components/booking/download-ticket-link"
 import { HoldCountdown } from "@/components/booking/hold-countdown"
 import { PaymentReturn, type PaymentEvent } from "@/components/booking/payment-return"
 import { ReleaseHoldButton } from "@/components/booking/release-hold-button"
@@ -102,30 +103,37 @@ export default async function BookingPage({
         <p className="text-xs font-semibold tracking-[0.16em] text-coach uppercase">
           PNR <span className="font-mono">{booking.pnr}</span>
         </p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="font-signage text-2xl font-bold tracking-tight sm:text-3xl">
-            {booking.train?.name ?? "Train booking"}
-            {booking.train?.number ? (
-              <span className="ml-2 text-lg font-normal text-muted-foreground">
-                {booking.train.number}
-              </span>
-            ) : null}
-          </h1>
-          {confirming ? (
-            <Badge
-              variant="outline"
-              className="border-transparent bg-mustard/25 text-ink"
-            >
-              Confirming payment
-            </Badge>
-          ) : (
-            <StatusBadge status={holdLapsed ? "EXPIRED" : booking.status} />
-          )}
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 className="font-signage text-2xl font-bold tracking-tight sm:text-3xl">
+                {booking.train?.name ?? "Train booking"}
+                {booking.train?.number ? (
+                  <span className="ml-2 text-lg font-normal text-muted-foreground">
+                    {booking.train.number}
+                  </span>
+                ) : null}
+              </h1>
+              {confirming ? (
+                <Badge
+                  variant="outline"
+                  className="border-transparent bg-mustard/25 text-ink"
+                >
+                  Confirming payment
+                </Badge>
+              ) : (
+                <StatusBadge status={holdLapsed ? "EXPIRED" : booking.status} />
+              )}
+            </div>
+            <p className="text-muted-foreground">
+              {formatDateLong(booking.date)}
+              {booking.route?.name ? ` · ${booking.route.name}` : ""}
+            </p>
+          </div>
+          {booking.status === "CONFIRMED" ? (
+            <DownloadTicketLink pnr={booking.pnr} className="shrink-0" />
+          ) : null}
         </div>
-        <p className="text-muted-foreground">
-          {formatDateLong(booking.date)}
-          {booking.route?.name ? ` · ${booking.route.name}` : ""}
-        </p>
       </header>
 
       {paymentEvent ? (
@@ -228,7 +236,14 @@ export default async function BookingPage({
         <Notice
           icon={<CircleCheck className="size-5 text-coach" />}
           title="Your seats are confirmed"
-          body="Show this PNR and the passenger's ID on board."
+          body="Show this PNR and the passenger's ID on board, or keep the PDF ticket on your phone."
+          action={
+            <DownloadTicketLink
+              pnr={booking.pnr}
+              className="shrink-0"
+              label="Save e-ticket"
+            />
+          }
         />
       ) : null}
 

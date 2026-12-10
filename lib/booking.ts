@@ -177,6 +177,11 @@ export function checkoutHref(pnr: string) {
   return `${bookingHref(pnr)}/checkout`
 }
 
+/** The downloadable e-ticket, generated on the server from the booking. */
+export function ticketPdfHref(pnr: string) {
+  return `${bookingHref(pnr)}/ticket`
+}
+
 /** The seat map for the same trip and segment, so an expired hold can be picked again. */
 export function retrySeatsHref(booking: BookingDetail) {
   const fromStation = booking.route?.stops[0]?.station ?? null
