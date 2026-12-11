@@ -50,6 +50,7 @@ export const accountMenu: Record<Role, NavLink[]> = {
     { label: "Admin console", href: "/dashboard/admin", icon: LayoutDashboard },
     { label: "Users", href: "/dashboard/admin/users", icon: Users },
     { label: "Reports", href: "/dashboard/admin/reports", icon: BarChart3 },
+    { label: "Profile", href: "/dashboard/admin/profile", icon: UserRound },
   ],
 }
 
@@ -78,6 +79,7 @@ export const dashboardNav: Record<Role, NavLink[]> = {
     { label: "Bookings", href: "/dashboard/admin/bookings", icon: ClipboardList },
     { label: "Payments", href: "/dashboard/admin/payments", icon: CreditCard },
     { label: "Reports", href: "/dashboard/admin/reports", icon: BarChart3 },
+    { label: "Profile", href: "/dashboard/admin/profile", icon: UserRound },
   ],
 }
 

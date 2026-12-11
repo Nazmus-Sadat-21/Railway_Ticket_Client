@@ -1,3 +1,7 @@
+"use client"
+
+import { motion, useReducedMotion } from "framer-motion"
+
 import { cn } from "@/lib/utils"
 
 /** Bilingual section heading, set like a station sign: Bangla above, English below. */
@@ -16,8 +20,15 @@ export function SectionHeading({
   className?: string
   tone?: "default" | "light"
 }) {
+  const reduce = useReducedMotion()
   return (
-    <div className={cn("max-w-2xl", className)}>
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className={cn("max-w-2xl", className)}
+    >
       <p
         lang="bn"
         className={cn("text-base font-medium", tone === "light" ? "text-mustard" : "text-coach")}
@@ -40,6 +51,6 @@ export function SectionHeading({
           {children}
         </div>
       ) : null}
-    </div>
+    </motion.div>
   )
 }

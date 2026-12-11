@@ -1,16 +1,21 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Camera, CircleAlert, CircleCheck, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { AuthField } from "@/components/auth/auth-field"
 import { FormAlert } from "@/components/auth/form-alert"
 import { SubmitButton } from "@/components/auth/submit-button"
+import { UserAvatar } from "@/components/site/user-menu"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { ApiError, apiFetch } from "@/lib/api"
-import { phoneRules, usernameRules } from "@/lib/validators"
+import type { Role } from "@/lib/roles"
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, phoneRules, usernameRules } from "@/lib/validators"
 
 const detailsSchema = z.object({ username: usernameRules, phone: phoneRules })
 type DetailsInput = z.input<typeof detailsSchema>
@@ -44,6 +49,157 @@ function SavedNote({ message }: { message: string | null }) {
     >
       {message}
     </p>
+  )
+}
+
+type PhotoStatus = "idle" | "uploading" | "saving" | "done" | "error"
+
+/** Profile photo picker + upload. Saves the hosted URL to /me immediately. */
+export function ProfilePhotoForm({
+  username,
+  role,
+  image,
+}: {
+  username: string
+  role: Role
+  image?: string
+}) {
+  const router = useRouter()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [status, setStatus] = useState<PhotoStatus>("idle")
+  const [message, setMessage] = useState<string | null>(null)
+
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return
+    abortRef.current?.abort()
+
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setStatus("error")
+      setMessage("Choose a JPG, PNG or WebP image.")
+      return
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setStatus("error")
+      setMessage("This image is larger than 2 MB. Choose a smaller one.")
+      return
+    }
+
+    const local = URL.createObjectURL(file)
+    setPreview(local)
+    setStatus("uploading")
+    setMessage(null)
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    const body = new FormData()
+    body.append("image", file)
+
+    try {
+      const { url } = await apiFetch<{ url: string }>("/upload", { body, signal: controller.signal })
+      setStatus("saving")
+      await apiFetch("/me", { method: "PATCH", json: { image: url }, signal: controller.signal })
+      setStatus("done")
+      setMessage("Profile photo updated.")
+      router.refresh()
+    } catch (error) {
+      if (controller.signal.aborted) return
+      setStatus("error")
+      setMessage(error instanceof ApiError ? error.message : "The photo couldn't be updated. Try again.")
+    } finally {
+      if (inputRef.current) inputRef.current.value = ""
+    }
+  }
+
+  async function removePhoto() {
+    if (!image && !preview) return
+    abortRef.current?.abort()
+    setStatus("saving")
+    setMessage(null)
+    try {
+      await apiFetch("/me", { method: "PATCH", json: { image: null } })
+      if (preview) URL.revokeObjectURL(preview)
+      setPreview(null)
+      setStatus("done")
+      setMessage("Profile photo removed.")
+      router.refresh()
+    } catch (error) {
+      setStatus("error")
+      setMessage(error instanceof ApiError ? error.message : "Couldn't remove the photo. Try again.")
+    }
+  }
+
+  const busy = status === "uploading" || status === "saving"
+  const shownImage = preview ?? image
+
+  return (
+    <div className="flex items-center gap-4 sm:flex-col sm:items-start">
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          aria-label="Change profile photo"
+          className="group relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-foreground/10 transition focus-visible:ring-2 focus-visible:ring-coach focus-visible:outline-none disabled:cursor-not-allowed"
+        >
+          <UserAvatar
+            user={{ username, role, image: shownImage }}
+            className="size-20 text-xl transition group-hover:brightness-75"
+          />
+          <span className="absolute inset-0 grid place-items-center bg-black/35 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Camera className="size-5" />
+          </span>
+          {busy ? (
+            <span className="absolute inset-0 grid place-items-center bg-black/45 text-white">
+              <Spinner className="size-5" />
+            </span>
+          ) : null}
+        </button>
+      </div>
+
+      <div className="min-w-0 space-y-2">
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
+            {busy ? <Spinner className="size-3.5" /> : <Camera className="size-3.5" />}
+            {busy ? (status === "uploading" ? "Uploading..." : "Saving...") : image || preview ? "Change photo" : "Upload photo"}
+          </Button>
+          {(image || preview) && !busy ? (
+            <Button type="button" variant="ghost" size="sm" onClick={removePhoto} className="text-muted-foreground">
+              <Trash2 className="size-3.5" />
+              Remove
+            </Button>
+          ) : null}
+        </div>
+
+        <p
+          aria-live="polite"
+          className={
+            status === "error"
+              ? "flex items-start gap-1.5 text-xs text-signal"
+              : status === "done"
+                ? "flex items-start gap-1.5 text-xs text-coach"
+                : "text-xs text-muted-foreground"
+          }
+        >
+          {status === "error" ? <CircleAlert className="mt-0.5 size-3.5 shrink-0" /> : null}
+          {status === "done" ? <CircleCheck className="mt-0.5 size-3.5 shrink-0" /> : null}
+          {message ?? "JPG, PNG or WebP, up to 2 MB."}
+        </p>
+      </div>
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept={IMAGE_TYPES.join(",")}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => void handleFile(e.target.files?.[0])}
+      />
+    </div>
   )
 }
 

@@ -204,3 +204,25 @@
     linear-gradient(to bottom, transparent 3px, color-mix(in oklab, currentColor 55%, transparent) 3px 5px, transparent 5px 13px, color-mix(in oklab, currentColor 55%, transparent) 13px 15px, transparent 15px),
     repeating-linear-gradient(90deg, color-mix(in oklab, currentColor 30%, transparent) 0 6px, transparent 6px 22px);
 }
+
+@keyframes rail-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes train-chug {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes train-roll {
+  0% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  100% { transform: translateX(-10px); }
+}
+@keyframes wheel-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes smoke-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.35); }
+  15% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(-16px, -26px) scale(1.1); }
+}

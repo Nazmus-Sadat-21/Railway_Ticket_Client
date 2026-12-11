@@ -13,6 +13,7 @@ import { useState } from "react"
 
 import { AdminField } from "@/components/dashboard/admin/admin-field"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -184,9 +185,12 @@ export function UsersManager({
                 <TableRow key={user.id}>
                   <TableCell className="pl-5">
                     <div className="flex items-center gap-3">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-coach/10 font-signage text-sm font-bold text-coach uppercase">
-                        {user.username.charAt(0)}
-                      </span>
+                      <Avatar className="size-9 shrink-0 ring-1 ring-foreground/10">
+                        {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+                        <AvatarFallback className="bg-coach/10 font-signage text-sm font-bold text-coach uppercase">
+                          {user.username.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 font-medium">
                           {user.username}

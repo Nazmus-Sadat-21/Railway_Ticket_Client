@@ -48,7 +48,7 @@ export function Hero({ todayIso, stations }: { todayIso: string; stations: Stati
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-coach-deep pt-16 text-white lg:max-h-[960px] lg:min-h-[760px]"
+      className="relative isolate flex min-h-[84svh] flex-col overflow-hidden rounded-b-3xl bg-coach-deep pt-16 text-white sm:min-h-[86svh] sm:rounded-b-[2rem] lg:min-h-[700px] xl:min-h-[760px] 2xl:min-h-[820px]"
     >
       {/* Photos */}
       <div className="absolute inset-0 -z-10">

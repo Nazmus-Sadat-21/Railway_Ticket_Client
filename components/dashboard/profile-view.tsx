@@ -1,5 +1,4 @@
-import { UserAvatar } from "@/components/site/user-menu"
-import { ChangePasswordForm, ProfileDetailsForm } from "@/components/dashboard/profile-forms"
+import { ChangePasswordForm, ProfileDetailsForm, ProfilePhotoForm } from "@/components/dashboard/profile-forms"
 import type { MeResponse } from "@/lib/dashboard"
 import { roleLabel } from "@/lib/roles"
 
@@ -7,10 +6,11 @@ import { roleLabel } from "@/lib/roles"
 export function ProfileView({ user }: { user: MeResponse["user"] }) {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <header className="flex items-center gap-4">
-        <UserAvatar
-          user={{ username: user.username, role: user.role, image: user.image ?? undefined }}
-          className="size-16 text-lg"
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <ProfilePhotoForm
+          username={user.username}
+          role={user.role}
+          image={user.image ?? undefined}
         />
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-[0.16em] text-coach uppercase">

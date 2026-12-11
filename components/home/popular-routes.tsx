@@ -1,3 +1,6 @@
+"use client"
+
+import { motion, useReducedMotion } from "framer-motion"
 import { ArrowUpRight, Clock3 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -26,12 +29,18 @@ function RouteCard({
   const href = `/search?from=${from.code}&to=${to.code}&date=${todayIso}`
 
   return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-30px" }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(featured ? "lg:row-span-2" : "", className)}
+    >
     <Link
       href={href}
       className={cn(
-        "group relative isolate flex flex-col justify-end overflow-hidden rounded-2xl bg-coach-deep text-white outline-offset-4",
-        featured ? "min-h-[26rem] lg:row-span-2 lg:min-h-full" : "min-h-[15rem]",
-        className
+        "group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-coach-deep text-white outline-offset-4",
+        featured ? "min-h-[26rem] lg:min-h-full" : "min-h-[15rem]"
       )}
     >
       <Image
@@ -80,6 +89,7 @@ function RouteCard({
         <ArrowUpRight className="size-5" />
       </span>
     </Link>
+    </motion.div>
   )
 }
 
